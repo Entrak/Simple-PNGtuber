@@ -17,8 +17,12 @@ opencv-python~=4.10.0.82
 psutil~=5.9.8
 dlib~=19.24.4
 pyqtgraph~=0.13.7
-mediapipe~=0.10.14
+mediapipe==0.10.14
 pandas~=2.2.2
 netifaces~=0.11.0
 websockets~=12.0
 Flask~=3.0.3
+rembg==2.0.59
+transformers==4.44.2
+torch==2.4.1
+gradio==5.4.0

@@ -2,7 +2,7 @@ from Core.ShortcutsManager import (
     MidiListener, KeyboardListener, TwitchAPI, ShortcutsDialog,
     MouseTracker, WebSocket, HTTPServerThread
 )
-from PyQt6.QtGui import QIcon, QSyntaxHighlighter, QTextCharFormat, QColor, QImage, QPixmap
+from PyQt6.QtGui import QAction, QIcon, QSyntaxHighlighter, QTextCharFormat, QColor, QImage, QPixmap
 from PyQt6.QtCore import QCoreApplication, QEasingCurve, QThreadPool, pyqtSlot
 from Core.imageGallery import ImageGallery, ExpressionSelector, ModelGallery
 from Core.Viewer import LayeredImageViewer, Worker
@@ -10,6 +10,7 @@ from Core.audioManager import MicrophoneVolumeWidget
 from PIL import Image, ImageSequence, ImageOps
 from Core.Settings import SettingsToolBox
 from PyQt6 import QtWidgets, uic, QtCore
+from src.ui.avatar_create_dialog import AvatarCreateDialog
 from shutil import copy as copy_file
 from collections import Counter
 from pathlib import Path
@@ -25,10 +26,12 @@ import mido
 import sys
 import os
 import re
+import logging
 
 current_version = "v1.10.2"
 repo_owner = "Gemmstone"
 repo_name = "PyNGtuber"
+logger = logging.getLogger(__name__)
 
 directories = ["Data", "Models", "Assets", "Viewer"]
 directories_skip = ["Models", "Assets"]
@@ -889,6 +892,10 @@ class MainWindow(QtWidgets.QMainWindow):
         self.createCollection.clicked.connect(self.CreateCollection)
         self.openFolder.clicked.connect(self.OpenAssetsFolder)
         self.clear.clicked.connect(self.clearSelection)
+
+        self.create_ai_avatar_action = QAction("Create AI Avatar", self)
+        self.create_ai_avatar_action.triggered.connect(self.open_avatar_create_dialog)
+        self.menuBar().addAction(self.create_ai_avatar_action)
 
         self.tabWidget_2.currentChanged.connect(self.changePage)
 
@@ -2126,6 +2133,22 @@ class MainWindow(QtWidgets.QMainWindow):
             return [self.tr("Select Category...")] + folders
         else:
             return [self.tr("Select Category...")]
+
+    def open_avatar_create_dialog(self):
+        avatars_root = Path(res_dir) / "Models" / "Avatars"
+        dialog = AvatarCreateDialog(avatars_output_root=avatars_root, parent=self)
+        dialog.avatar_created.connect(self.on_ai_avatar_created)
+        dialog.exec()
+
+    def on_ai_avatar_created(self, payload):
+        model_name = payload.get("model_name")
+        if not model_name:
+            return
+
+        logger.info("Created AI avatar model: %s", model_name)
+        self.savedAvatars = [folder for folder in os.listdir(os.path.join(res_dir, "Models", "Avatars")) if "." not in folder]
+        self.modelGallery.reload_models(self.savedAvatars)
+        self.load_model({"name": model_name, "type": "Avatars"}, mode="enable")
 
     def save_avatar(self, model=None):
         if model is not None and model is not False:

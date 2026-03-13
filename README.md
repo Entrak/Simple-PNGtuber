@@ -48,7 +48,13 @@ Make your streams more dynamic with animations, GIFs, controllers, mouse trackin
 -   Face Tracking! ![ Sadly, not available in the windows version for now. :( ]
 
 And so much more!
-  
+
+## AI Avatar Creation
+- Open the app and use the `Create AI Avatar` action in the top menu.
+- Upload a PNG/JPG portrait.
+- The app will preprocess the image, remove background, segment layers, and generate talking/blinking variants.
+- A new avatar model is saved under `Models/Avatars/<avatar_name>/` and auto-loaded in the viewer.
+
 ## Contributions
 If you're interested in contributing to this project or checking out the code, feel free to get involved. Contributions are highly appreciated!
 

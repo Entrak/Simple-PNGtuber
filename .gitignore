@@ -9,3 +9,17 @@ build.bat
 tests.py
 /PyNGtuber.spec
 /Core/__pycache__
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+build/
+dist/
+*.egg-info
+*.egg
+venv/
+.DS_Store
+Thumbs.db
+*.zip
+models/test_avatars/
